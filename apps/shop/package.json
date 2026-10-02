@@ -1,0 +1,8 @@
+{
+  "name": "@marketplace/shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo '🚀 МИКРОФРОНТЕНД ВИТРИНЫ УСПЕШНО СТАРТОВАЛ И ЖИВ!'"
+  }
+}

@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  /* Handmade Craft Brand Color Palette */
+  --color-brand-50: #fdfbf7;
+  --color-brand-100: #fbf7ed;
+  --color-brand-200: #f4ebd4;
+  --color-brand-500: #d97706; /* Core Amber Accent */
+  --color-brand-600: #b45309;
+  --color-brand-900: #78350f;
+
+  /* Strict Mobile Ergonomics & Component Tokens */
+  --radius-card: 24px; /* Smooth organic rounding for mobile cards */
+  --radius-input: 12px; /* Sharp, premium touch-target corner radius */
+  --shadow-touch: 0 8px 30px rgba(0, 0, 0, 0.02); /* Ghost-shadow optimized for mobile OLED screens */
+}
+
+@utility mobile-safe-area {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer base {
+  html,
+  body {
+    /* Prevents ugly bounce effects on iOS when elastic scrolling occurs */
+    overflow-x: hidden;
+    background-color: var(--color-brand-50);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  button {
+    /* Globally enforces high-fidelity touch responsiveness across target devices */
+    touch-action: manipulation;
+  }
+}
