@@ -4,6 +4,33 @@ import { useRegister } from "@marketplace-frontend/api";
 import { registerSchema, RegisterSchemaInput } from "../model/auth.validator";
 import { motion } from "framer-motion";
 
+// Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
+const DICTIONARY = {
+  labels: {
+    roleSection: "Я хочу присоединиться как",
+    roleCustomer: "Покупатель",
+    roleVendor: "Мастер / Продавец",
+    name: "Полное имя",
+    email: "Электронная почта",
+    password: "Пароль",
+    submitDefault: "Создать аккаунт",
+    submitPending: "Регистрация профиля...",
+    hasAccountPrompt: "Уже есть аккаунт?",
+    signInInstead: "Войти в систему",
+  },
+  placeholders: {
+    name: "Иван Иванов",
+    email: "name@example.com",
+    password: "••••••••",
+  },
+  messages: {
+    success:
+      "Учетная запись успешно создана! Теперь вы можете войти, используя свои данные.",
+    errorFallback:
+      "Ошибка регистрации. Возможно, этот email уже используется в системе.",
+  },
+};
+
 interface RegisterFormProps {
   onSwitchMode: (mode: "login") => void;
 }
@@ -43,7 +70,7 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
       {/* Role Selection Tabs */}
       <div className="space-y-1.5">
         <span className="text-xs font-medium text-brand-900 tracking-wide uppercase">
-          I want to join as a
+          {DICTIONARY.labels.roleSection}
         </span>
         <div className="grid grid-cols-2 gap-2 p-1 bg-brand-100/50 rounded-input border border-brand-200/50">
           <button
@@ -56,7 +83,7 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
                 : "text-stone-500 hover:text-stone-900"
             }`}
           >
-            Handmade Buyer
+            {DICTIONARY.labels.roleCustomer}
           </button>
           <button
             type="button"
@@ -68,7 +95,7 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
                 : "text-stone-500 hover:text-stone-900"
             }`}
           >
-            Craft Artisan
+            {DICTIONARY.labels.roleVendor}
           </button>
         </div>
       </div>
@@ -79,13 +106,13 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
           htmlFor="name"
           className="text-xs font-medium text-brand-900 tracking-wide uppercase"
         >
-          Full Name
+          {DICTIONARY.labels.name}
         </label>
         <input
           id="name"
           type="text"
           disabled={isPending}
-          placeholder="John Doe"
+          placeholder={DICTIONARY.placeholders.name}
           {...register("name")}
           className="w-full px-4 py-3 rounded-input border border-brand-200 bg-brand-100/30 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors disabled:opacity-60"
         />
@@ -102,13 +129,13 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
           htmlFor="email"
           className="text-xs font-medium text-brand-900 tracking-wide uppercase"
         >
-          Email Address
+          {DICTIONARY.labels.email}
         </label>
         <input
           id="email"
           type="email"
           disabled={isPending}
-          placeholder="name@example.com"
+          placeholder={DICTIONARY.placeholders.email}
           {...register("email")}
           /* text-base globally blocks native automatic viewport zoom hijacking on iOS devices */
           className="w-full px-4 py-3 rounded-input border border-brand-200 bg-brand-100/30 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors disabled:opacity-60"
@@ -126,13 +153,13 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
           htmlFor="password"
           className="text-xs font-medium text-brand-900 tracking-wide uppercase"
         >
-          Password
+          {DICTIONARY.labels.password}
         </label>
         <input
           id="password"
           type="password"
           disabled={isPending}
-          placeholder="••••••••"
+          placeholder={DICTIONARY.placeholders.password}
           {...register("password")}
           className="w-full px-4 py-3 rounded-input border border-brand-200 bg-brand-100/30 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors disabled:opacity-60"
         />
@@ -150,8 +177,7 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
           animate={{ opacity: 1, scale: 1 }}
           className="p-3.5 rounded-input bg-emerald-50 border border-emerald-100 text-xs text-emerald-700 font-medium text-balance"
         >
-          Account created successfully! You can now proceed to log in using your
-          fresh credentials.
+          {DICTIONARY.messages.success}
         </motion.div>
       )}
 
@@ -162,8 +188,7 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
           animate={{ opacity: 1, scale: 1 }}
           className="p-3.5 rounded-input bg-red-50 border border-red-100 text-xs text-red-600 font-medium"
         >
-          {apiError.message ||
-            "Registration failed. This email might already be in use."}
+          {apiError.message || DICTIONARY.messages.errorFallback}
         </motion.div>
       )}
 
@@ -174,19 +199,21 @@ export const RegisterForm = ({ onSwitchMode }: RegisterFormProps) => {
         whileTap={{ scale: 0.98 }}
         className="w-full py-3.5 px-4 bg-stone-950 text-white font-medium rounded-input hover:bg-stone-900 transition-colors focus:outline-none shadow-sm text-sm tracking-wide disabled:opacity-60"
       >
-        {isPending ? "Registering Workspace..." : "Create Account"}
+        {isPending
+          ? DICTIONARY.labels.submitPending
+          : DICTIONARY.labels.submitDefault}
       </motion.button>
 
       {/* Global Mode Alternation Trigger */}
       <div className="text-center pt-2">
         <p className="text-xs text-stone-500">
-          Already have an account?{" "}
+          {DICTIONARY.labels.hasAccountPrompt}{" "}
           <button
             type="button"
             onClick={() => onSwitchMode("login")}
             className="font-medium text-brand-500 hover:text-brand-600 transition-colors focus:outline-none"
           >
-            Sign In Instead
+            {DICTIONARY.labels.signInInstead}
           </button>
         </p>
       </div>

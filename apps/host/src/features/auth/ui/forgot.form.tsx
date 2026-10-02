@@ -4,12 +4,30 @@ import { useForgotPassword } from "@marketplace-frontend/api";
 import { forgotSchema, ForgotSchemaInput } from "../model/auth.validator";
 import { motion } from "framer-motion";
 
+// Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
+const DICTIONARY = {
+  labels: {
+    email: "Электронная почта",
+    submitDefault: "Отправить инструкции",
+    submitPending: "Отправка ссылки...",
+    backToLogin: "Вернуться ко входу",
+  },
+  placeholders: {
+    email: "name@example.com",
+  },
+  messages: {
+    successFallback:
+      "Если данный адрес зарегистрирован в системе, на него отправлен токен восстановления.",
+    errorFallback:
+      "Не удалось обработать запрос на восстановление. Пожалуйста, попробуйте снова.",
+  },
+};
+
 interface ForgotFormProps {
   onSwitchMode: (mode: "login") => void;
 }
 
 export const ForgotForm = ({ onSwitchMode }: ForgotFormProps) => {
-  // React Hook Form initialization bound to our strict forgot Zod blueprint
   const {
     register,
     handleSubmit,
@@ -41,15 +59,14 @@ export const ForgotForm = ({ onSwitchMode }: ForgotFormProps) => {
           htmlFor="email"
           className="text-xs font-medium text-brand-900 tracking-wide uppercase"
         >
-          Email Address
+          {DICTIONARY.labels.email}
         </label>
         <input
           id="email"
           type="email"
           disabled={isPending || isSuccess}
-          placeholder="name@example.com"
+          placeholder={DICTIONARY.placeholders.email}
           {...register("email")}
-          /* text-base globally blocks native automatic viewport zoom hijacking on iOS devices */
           className="w-full px-4 py-3 rounded-input border border-brand-200 bg-brand-100/30 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors disabled:opacity-60"
         />
         {errors.email && (
@@ -66,8 +83,7 @@ export const ForgotForm = ({ onSwitchMode }: ForgotFormProps) => {
           animate={{ opacity: 1, scale: 1 }}
           className="p-3.5 rounded-input bg-emerald-50 border border-emerald-100 text-xs text-emerald-700 font-medium text-balance"
         >
-          {data?.message ||
-            "If the email is registered, a password reset token has been dispatched."}
+          {data?.message || DICTIONARY.messages.successFallback}
         </motion.div>
       )}
 
@@ -78,8 +94,7 @@ export const ForgotForm = ({ onSwitchMode }: ForgotFormProps) => {
           animate={{ opacity: 1, scale: 1 }}
           className="p-3.5 rounded-input bg-red-50 border border-red-100 text-xs text-red-600 font-medium"
         >
-          {apiError.message ||
-            "Failed to process recovery request. Please try again."}
+          {apiError.message || DICTIONARY.messages.errorFallback}
         </motion.div>
       )}
 
@@ -91,7 +106,9 @@ export const ForgotForm = ({ onSwitchMode }: ForgotFormProps) => {
           whileTap={{ scale: 0.98 }}
           className="w-full py-3.5 px-4 bg-stone-950 text-white font-medium rounded-input hover:bg-stone-900 transition-colors focus:outline-none shadow-sm text-sm tracking-wide disabled:opacity-60"
         >
-          {isPending ? "Sending Link..." : "Send Reset Instructions"}
+          {isPending
+            ? DICTIONARY.labels.submitPending
+            : DICTIONARY.labels.submitDefault}
         </motion.button>
       )}
 
@@ -102,7 +119,7 @@ export const ForgotForm = ({ onSwitchMode }: ForgotFormProps) => {
           onClick={() => onSwitchMode("login")}
           className="text-xs font-medium text-brand-500 hover:text-brand-600 transition-colors focus:outline-none"
         >
-          Back to Sign In
+          {DICTIONARY.labels.backToLogin}
         </button>
       </div>
     </form>

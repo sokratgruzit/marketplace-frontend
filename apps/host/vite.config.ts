@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite"; // ИСПРАВЛЕНО: Добавили плагин Tailwind v4
+import tailwindcss from "@tailwindcss/vite";
 import federation from "@originjs/vite-plugin-federation";
 
 // Central configuration for the Host container orchestration engine using standard ESM paths
@@ -11,28 +11,29 @@ export default defineConfig({
     federation({
       name: "host",
       filename: "remoteEntry.js",
-      remotes: {},
+      // Connects our independent remote micro-frontends via absolute runtime URL addresses
+      remotes: {
+        shop: "http://localhost:5001/assets/remoteEntry.js",
+      },
       shared: [
         "react",
         "react-dom",
         "react-router-dom",
         "@reduxjs/toolkit",
         "react-redux",
+        "@tanstack/react-query", // Shared network state layer across the entire tabs window instance
       ],
     }),
   ],
+  build: {
+    modulePreload: false,
+    target: "esnext",
+    minify: false,
+    cssCodeSplit: false,
+  },
   resolve: {
     alias: {
       "@": new URL("./src", import.meta.url).pathname,
     },
-  },
-  server: {
-    port: 5000,
-    strictPort: true,
-    host: "127.0.0.1",
-  },
-  preview: {
-    port: 5000,
-    strictPort: true,
   },
 });

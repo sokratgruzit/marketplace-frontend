@@ -6,6 +6,27 @@ import { setSession } from "../../../app/store/auth.slice";
 import { loginSchema, LoginSchemaInput } from "../model/auth.validator";
 import { motion } from "framer-motion";
 
+// Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
+const DICTIONARY = {
+  labels: {
+    email: "Электронная почта",
+    password: "Пароль",
+    forgotPassword: "Забыли пароль?",
+    submitDefault: "Войти в систему",
+    submitPending: "Авторизация...",
+    noAccountPrompt: "Ещё нет аккаунта?",
+    createAccount: "Создать профиль",
+  },
+  placeholders: {
+    email: "name@example.com",
+    password: "••••••••",
+  },
+  messages: {
+    errorFallback:
+      "Ошибка авторизации. Пожалуйста, проверьте корректность учетных данных.",
+  },
+};
+
 interface LoginFormProps {
   onSwitchMode: (mode: "register" | "forgot") => void;
 }
@@ -51,15 +72,15 @@ export const LoginForm = ({ onSwitchMode }: LoginFormProps) => {
           htmlFor="email"
           className="text-xs font-medium text-brand-900 tracking-wide uppercase"
         >
-          Email Address
+          {DICTIONARY.labels.email}
         </label>
         <input
           id="email"
           type="email"
           disabled={isPending}
-          placeholder="name@example.com"
+          placeholder={DICTIONARY.placeholders.email}
           {...register("email")}
-          /* text-base globally blocks native automatic viewport zoom hijacking on iOS devices */
+          /* text-base globally prevents standard auto-zoom behaviors on target devices */
           className="w-full px-4 py-3 rounded-input border border-brand-200 bg-brand-100/30 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors disabled:opacity-60"
         />
         {errors.email && (
@@ -76,21 +97,21 @@ export const LoginForm = ({ onSwitchMode }: LoginFormProps) => {
             htmlFor="password"
             className="text-xs font-medium text-brand-900 tracking-wide uppercase"
           >
-            Password
+            {DICTIONARY.labels.password}
           </label>
           <button
             type="button"
             onClick={() => onSwitchMode("forgot")}
             className="text-xs font-medium text-brand-500 hover:text-brand-600 transition-colors focus:outline-none"
           >
-            Forgot Password?
+            {DICTIONARY.labels.forgotPassword}
           </button>
         </div>
         <input
           id="password"
           type="password"
           disabled={isPending}
-          placeholder="••••••••"
+          placeholder={DICTIONARY.placeholders.password}
           {...register("password")}
           className="w-full px-4 py-3 rounded-input border border-brand-200 bg-brand-100/30 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-brand-500 focus:bg-white transition-colors disabled:opacity-60"
         />
@@ -108,8 +129,7 @@ export const LoginForm = ({ onSwitchMode }: LoginFormProps) => {
           animate={{ opacity: 1, scale: 1 }}
           className="p-3.5 rounded-input bg-red-50 border border-red-100 text-xs text-red-600 font-medium"
         >
-          {apiError.message ||
-            "Authentication failed. Please verify your credentials."}
+          {apiError.message || DICTIONARY.messages.errorFallback}
         </motion.div>
       )}
 
@@ -120,19 +140,21 @@ export const LoginForm = ({ onSwitchMode }: LoginFormProps) => {
         whileTap={{ scale: 0.98 }}
         className="w-full py-3.5 px-4 bg-stone-950 text-white font-medium rounded-input hover:bg-stone-900 transition-colors focus:outline-none shadow-sm text-sm tracking-wide disabled:opacity-60"
       >
-        {isPending ? "Authenticating..." : "Sign In"}
+        {isPending
+          ? DICTIONARY.labels.submitPending
+          : DICTIONARY.labels.submitDefault}
       </motion.button>
 
       {/* Global Mode Alternation Trigger */}
       <div className="text-center pt-2">
         <p className="text-xs text-stone-500">
-          Don't have an account?{" "}
+          {DICTIONARY.labels.noAccountPrompt}{" "}
           <button
             type="button"
             onClick={() => onSwitchMode("register")}
             className="font-medium text-brand-500 hover:text-brand-600 transition-colors focus:outline-none"
           >
-            Create an Account
+            {DICTIONARY.labels.createAccount}
           </button>
         </p>
       </div>
