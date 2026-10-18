@@ -44,3 +44,117 @@ export interface RegisterResponse {
   role: "customer" | "vendor" | "admin";
   slug: string;
 }
+
+/**
+ * Exact Category signature model from database schema layer
+ */
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  parentId: string | null;
+  createdAt: string;
+}
+
+/**
+ * Payload signature required to create a new Category (Admin boundary)
+ */
+export interface CreateCategoryPayload {
+  name: string;
+  parentId?: string | null;
+  description?: string | null;
+}
+
+/**
+ * Exact Product signature model mapping the database catalog definitions
+ */
+export interface Product {
+  id: string;
+  vendorId: string;
+  categoryId: string | null;
+  title: string;
+  slug: string;
+  description: string | null;
+  price: number;
+  mainImage: string | null;
+  weight: number;
+  length: number;
+  width: number;
+  height: number;
+  availableStock: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Payload signature required to emit a new Product (Vendor boundary)
+ */
+export interface CreateProductPayload {
+  title: string;
+  price: number;
+  categoryId?: string | null;
+  description?: string | null;
+  mainImage?: string | null;
+  weight?: number;
+  length?: number;
+  width?: number;
+  height?: number;
+}
+
+/**
+ * Query filters signature structure enforced by the dynamic catalog controllers
+ */
+export interface GetProductsFilters {
+  categoryId?: string;
+  page?: number;
+  limit?: number;
+  onlyAvailable?: boolean | string;
+}
+
+/**
+ * Unified API response envelope metadata structure for database slices paging
+ */
+export interface PaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/**
+ * Unified network envelope mapping exact signatures from catalog dynamic controllers
+ */
+export interface ProductListResponse {
+  success: boolean;
+  data: Product[];
+  meta: PaginationMeta;
+}
+
+export interface CheckoutOrderItem {
+  productId: string;
+  quantity: number;
+}
+
+export interface CheckoutOrderPayload {
+  items: CheckoutOrderItem[];
+  shippingAddress: Record<string, any>;
+  pickupAddress: Record<string, any>;
+}
+
+export interface OrderResponse {
+  id: string;
+  userId: string;
+  status:
+    | "pending"
+    | "paid"
+    | "confirmed"
+    | "shipped"
+    | "delivered"
+    | "cancelled";
+  totalPrice: number;
+  shippingAddress: Record<string, any>;
+  pickupAddress: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+}

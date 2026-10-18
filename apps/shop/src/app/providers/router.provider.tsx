@@ -4,6 +4,14 @@ import {
   RouteObject,
   Navigate,
 } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Provider, useStore } from "react-redux";
+import { shopStore } from "../store";
+import { cartReducer } from "../store/cart.slice";
+
+import { CatalogPage } from "../../pages/catalog";
+import { ProductDetailPage } from "../../pages/product-detail";
+import { CartPage } from "../../pages/cart/cart.page";
 
 // Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
 const DICTIONARY = {
@@ -31,7 +39,7 @@ const DICTIONARY = {
   },
   disputes: {
     listTitle: "Рекламации и открытые споры",
-    listDesc: "Защищенный роут: Просмотр списка активных арбитражей",
+    listDesc: "Защищенный роут: Просмотр списка active арбитражей",
     detailTitle: "Чат арбитража спора",
     detailDesc:
       "Защищенный роут: GET/POST /disputes/:id/messages. Участники: Покупатель, Продавец, Admin",
@@ -47,29 +55,40 @@ const DICTIONARY = {
 };
 
 // -------------------------------------------------------------------------------------------------
+// HIGH-PERFORMANCE DYNAMIC REDUCER INJECTOR CONTEXT BRIDGE FOR MODULE FEDERATION
+// -------------------------------------------------------------------------------------------------
+const ShopStoreWrapper = ({ children }: { children: React.ReactNode }) => {
+  const hostStore = useStore() as any;
+  const [isInjected, setIsInjected] = useState(false);
+
+  useEffect(() => {
+    // Если Хост передал свой глобальный стор и у него есть метод инжекта редюсеров
+    if (hostStore && typeof hostStore.injectReducer === "function") {
+      hostStore.injectReducer("cart", cartReducer);
+      setIsInjected(true);
+    }
+  }, [hostStore]);
+
+  // Если мы запущены внутри Хоста, ждем успешного завершения инжекта редюсера
+  if (
+    hostStore &&
+    typeof hostStore.injectReducer === "function" &&
+    !isInjected
+  ) {
+    return null; // Защита от рендеринга до инициализации секторов памяти Redux
+  }
+
+  // Если Хоста нет (автономный запуск в dev-режиме), оборачиваем в локальный shopStore
+  if (!hostStore) {
+    return <Provider store={shopStore}>{children}</Provider>;
+  }
+
+  return <>{children}</>;
+};
+
+// -------------------------------------------------------------------------------------------------
 // HIGH-FIDELITY ROUTE COMPONENTS (PRODUCTION DOMAIN WORKSPACE SLOTS)
 // -------------------------------------------------------------------------------------------------
-
-const CatalogPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">{DICTIONARY.catalog.title}</h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.catalog.desc}</p>
-  </div>
-);
-
-const ProductDetailPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">{DICTIONARY.product.title}</h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.product.desc}</p>
-  </div>
-);
-
-const CartPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">{DICTIONARY.cart.title}</h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.cart.desc}</p>
-  </div>
-);
 
 const OrdersListPage = () => (
   <div className="p-6 text-stone-900 font-sans">
@@ -146,20 +165,36 @@ export const shopRoutes: RouteObject[] = [
   // --- Public Domain Vectors ---
   {
     path: "",
-    element: <CatalogPage />,
+    element: (
+      <ShopStoreWrapper>
+        <CatalogPage />
+      </ShopStoreWrapper>
+    ),
   },
   {
     path: "catalog",
-    element: <CatalogPage />,
+    element: (
+      <ShopStoreWrapper>
+        <CatalogPage />
+      </ShopStoreWrapper>
+    ),
   },
   {
     path: "product/:id",
-    element: <ProductDetailPage />,
+    element: (
+      <ShopStoreWrapper>
+        <ProductDetailPage />
+      </ShopStoreWrapper>
+    ),
   },
   // --- Core Protected Customer Operations Space ---
   {
     path: "cart",
-    element: <CartPage />,
+    element: (
+      <ShopStoreWrapper>
+        <CartPage />
+      </ShopStoreWrapper>
+    ),
   },
   {
     path: "profile/orders",
