@@ -11,7 +11,7 @@ import { cartReducer } from "../store/cart.slice";
 
 import { CatalogPage } from "../../pages/catalog";
 import { ProductDetailPage } from "../../pages/product-detail";
-import { CartPage } from "../../pages/cart/cart.page";
+import { CartPage } from "../../pages/cart";
 
 // Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
 const DICTIONARY = {
@@ -90,24 +90,6 @@ const ShopStoreWrapper = ({ children }: { children: React.ReactNode }) => {
 // HIGH-FIDELITY ROUTE COMPONENTS (PRODUCTION DOMAIN WORKSPACE SLOTS)
 // -------------------------------------------------------------------------------------------------
 
-const OrdersListPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">
-      {DICTIONARY.orders.listTitle}
-    </h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.orders.listDesc}</p>
-  </div>
-);
-
-const OrderDetailPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">
-      {DICTIONARY.orders.detailTitle}
-    </h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.orders.detailDesc}</p>
-  </div>
-);
-
 const NotificationsPage = () => (
   <div className="p-6 text-stone-900 font-sans">
     <h1 className="text-xl font-semibold mb-2">
@@ -117,39 +99,12 @@ const NotificationsPage = () => (
   </div>
 );
 
-const DisputesListPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">
-      {DICTIONARY.disputes.listTitle}
-    </h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.disputes.listDesc}</p>
-  </div>
-);
-
-const DisputeDetailPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">
-      {DICTIONARY.disputes.detailTitle}
-    </h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.disputes.detailDesc}</p>
-  </div>
-);
-
 const VendorProductsPage = () => (
   <div className="p-6 text-stone-900 font-sans">
     <h1 className="text-xl font-semibold mb-2">
       {DICTIONARY.vendor.productsTitle}
     </h1>
     <p className="text-sm text-stone-500">{DICTIONARY.vendor.productsDesc}</p>
-  </div>
-);
-
-const VendorBillingPage = () => (
-  <div className="p-6 text-stone-900 font-sans">
-    <h1 className="text-xl font-semibold mb-2">
-      {DICTIONARY.vendor.billingTitle}
-    </h1>
-    <p className="text-sm text-stone-500">{DICTIONARY.vendor.billingDesc}</p>
   </div>
 );
 
@@ -197,33 +152,13 @@ export const shopRoutes: RouteObject[] = [
     ),
   },
   {
-    path: "profile/orders",
-    element: <OrdersListPage />,
-  },
-  {
-    path: "profile/orders/:id",
-    element: <OrderDetailPage />,
-  },
-  {
     path: "profile/notifications",
     element: <NotificationsPage />,
-  },
-  {
-    path: "profile/disputes",
-    element: <DisputesListPage />,
-  },
-  {
-    path: "profile/disputes/:id",
-    element: <DisputeDetailPage />,
   },
   // --- Restricted Vendor Command Center Boundaries ---
   {
     path: "dashboard/products",
     element: <VendorProductsPage />,
-  },
-  {
-    path: "dashboard/billing",
-    element: <VendorBillingPage />,
   },
 ];
 

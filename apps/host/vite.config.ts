@@ -14,6 +14,7 @@ export default defineConfig({
       // Connects our independent remote micro-frontends via absolute runtime URL addresses
       remotes: {
         shop: "http://localhost:5001/assets/remoteEntry.js",
+        orders: "http://localhost:5002/assets/remoteEntry.js",
       },
       shared: [
         "react",

@@ -35,11 +35,17 @@ apiClient.interceptors.response.use(
       error.message = error.response.data.error;
     }
 
-    if (error.response && error.response.status === 401) {
-      // Clear token and handle unauthorized context if we are running in the browser
+    // ИСПРАВЛЕНИЕ: Расширили проверку. Ловим и 401 (нет токена), и 403 (токен просрочен/невалиден)
+    if (
+      error.response &&
+      (error.response.status === 401 || error.response.status === 403)
+    ) {
       if (typeof window !== "undefined") {
+        // Очищаем локальное хранилище, чтобы мертвый токен больше не подставлялся в заголовки
         localStorage.removeItem("auth_token");
-        // Emits a global cross-microfrontend synchronization event for the Host shell state machine
+
+        // Генерируем событие для Синхронизации. Хост поймает его и вызовет метод clearSession() в Redux,
+        // изменив статус на "unauthenticated", что автоматически усыпит все хуки TanStack Query
         window.dispatchEvent(new Event("auth:unauthorized"));
       }
     }

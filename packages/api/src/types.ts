@@ -157,4 +157,7 @@ export interface OrderResponse {
   pickupAddress: Record<string, any>;
   createdAt: string;
   updatedAt: string;
+  shippingCost?: number | null;
+  finalAmount?: number | null;
+  invoiceId?: string | null;
 }

@@ -1,4 +1,9 @@
-import { useMutation, UseMutationResult } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  UseMutationResult,
+  UseQueryResult,
+} from "@tanstack/react-query";
 import { apiClient } from "./client";
 import {
   LoginCredentials,
@@ -6,6 +11,27 @@ import {
   AuthResponse,
   RegisterResponse,
 } from "./types";
+
+// 1. Фиксируем строгие TypeScript контракты под твою схему user_addresses в БД
+export interface UserAddressPayload {
+  title: string; // Например: 'Дом', 'Работа'
+  postalCode: string; // Почтовый индекс (Критично для Почты России)
+  country?: string; // Дефолт: 'Россия'
+  region: string; // Область / Регион
+  city: string; // Город
+  street: string; // Улица
+  house: string; // Дом
+  flat?: string; // Квартира / Офис
+  formattedAddress: string; // Полная собранная строка адреса для интерфейса
+  isDefault?: boolean;
+}
+
+export interface UserAddressResponse extends UserAddressPayload {
+  id: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 /**
  * Sends a POST request to authenticate the user and obtain a JWT token
@@ -47,10 +73,23 @@ const forgotPassword = async (payload: {
 };
 
 /**
- * Sends a GET request to extract user address pool vectors and implicitly verify JWT validity
+ * ЗАПРОС: Получить пул всех сохраненных адресов текущего пользователя
  */
-export const fetchAddresses = async (): Promise<any> => {
+export const fetchAddresses = async (): Promise<{
+  success: boolean;
+  data: UserAddressResponse[];
+}> => {
   const { data } = await apiClient.get<any>("/users/addresses");
+  return data;
+};
+
+/**
+ * МУТАЦИЯ: Сохранить новый верифицированный адрес доставки в профиль пользователя
+ */
+export const createAddress = async (
+  payload: UserAddressPayload,
+): Promise<{ success: boolean; data: UserAddressResponse }> => {
+  const { data } = await apiClient.post<any>("/users/addresses", payload);
   return data;
 };
 
@@ -104,5 +143,27 @@ export const useForgotPassword = (): UseMutationResult<
     { email: string }
   >({
     mutationFn: forgotPassword,
+  });
+};
+
+/**
+ * ХУК: Реактивный запрос списка адресов пользователя с кэшированием TanStack Query
+ */
+export const useUserAddresses = (authStatus?: string) => {
+  return useQuery({
+    // Добавляем статус авторизации в ключ кэша, чтобы изолировать сессии
+    queryKey: ["user_addresses", authStatus],
+    queryFn: fetchAddresses,
+    // Запрос физически заблокирован в сети, пока стор приложения не подтвердит статус
+    enabled: authStatus === "authenticated",
+  });
+};
+
+/**
+ * ХУК: Мутация для сохранения нового адреса Почты России прямо из интерфейса Чекаута
+ */
+export const useCreateAddress = () => {
+  return useMutation({
+    mutationFn: createAddress,
   });
 };

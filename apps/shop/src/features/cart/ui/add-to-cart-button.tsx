@@ -17,6 +17,7 @@ interface AddToCartButtonProps {
     id: string;
     title: string;
     price: number;
+    vendorId: string;
     mainImage: string | null;
     availableStock: number;
   };
@@ -43,6 +44,7 @@ export const AddToCartButton = ({ product }: AddToCartButtonProps) => {
         price: product.price,
         mainImage: product.mainImage,
         availableStock: product.availableStock,
+        vendorId: product.vendorId,
       }),
     );
   };

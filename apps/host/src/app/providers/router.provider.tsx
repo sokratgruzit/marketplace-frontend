@@ -34,19 +34,27 @@ export const AppRouterProvider = () => {
   // Reads our high-performance session state machine variables directly from the core store
   const { status } = useSelector((state: { auth: AuthState }) => state.auth);
 
-  // Local state to hold dynamically imported remote routes without breaking TypeScript signatures
-  const [federatedRoutes, setFederatedRoutes] = useState<RouteObject[]>([]);
+  // Локальные состояния для хранения динамически импортируемых роутов из обоих микрофронтендов
+  const [shopFederatedRoutes, setShopFederatedRoutes] = useState<RouteObject[]>([]);
+  const [ordersFederatedRoutes, setOrdersFederatedRoutes] = useState<RouteObject[]>([]);
   const [isRoutesLoading, setIsRoutesLoading] = useState(true);
 
   useEffect(() => {
-    const loadRemoteRoutes = async () => {
+    const loadAllRemoteRoutes = async () => {
       try {
         setIsRoutesLoading(true);
-        const module = await import("shop/shopRouter");
-        setFederatedRoutes(module.shopRoutes);
+        
+        // Параллельно и асинхронно загружаем ассеты Module Federation из обоих портов
+        const [shopModule, ordersModule] = await Promise.all([
+          import("shop/shopRouter"),
+          import("orders/ordersRouter"),
+        ]);
+
+        setShopFederatedRoutes(shopModule.shopRoutes);
+        setOrdersFederatedRoutes(ordersModule.ordersRoutes);
       } catch (error) {
         console.error(
-          "Failed to fetch remote shop micro-frontend routes ledger:",
+          "Failed to fetch remote micro-frontends routes ledger:",
           error,
         );
       } finally {
@@ -54,7 +62,7 @@ export const AppRouterProvider = () => {
       }
     };
 
-    loadRemoteRoutes();
+    loadAllRemoteRoutes();
   }, []);
 
   /**
@@ -65,7 +73,8 @@ export const AppRouterProvider = () => {
     const publicRoutesList: RouteObject[] = [];
     const protectedRoutesList: RouteObject[] = [];
 
-    federatedRoutes.forEach((route) => {
+    // Распределяем очищенные роуты магазина (каталог, карточка, корзина)
+    shopFederatedRoutes.forEach((route) => {
       const isPublicPath =
         route.path === "" ||
         route.path === "catalog" ||
@@ -79,8 +88,14 @@ export const AppRouterProvider = () => {
       }
     });
 
+    // Так как все роуты из модуля orders (заказы, споры, балансы вендора) приватные,
+    // мы их без дополнительных проверок складываем строго в защищенный периметр
+    ordersFederatedRoutes.forEach((route) => {
+      protectedRoutesList.push(route);
+    });
+
     return { publicRoutesList, protectedRoutesList };
-  }, [federatedRoutes]);
+  }, [shopFederatedRoutes, ordersFederatedRoutes]);
 
   /**
    * Declarative production-grade routing schema architecture.

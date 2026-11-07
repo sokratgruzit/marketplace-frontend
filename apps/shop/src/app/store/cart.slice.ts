@@ -6,6 +6,7 @@ export interface CartItem {
   price: number; // Стоимость в копейках/центах
   mainImage: string | null;
   quantity: number;
+  vendorId: string;
   availableStock: number; // Храним лимит склада для UI-валидации (+/-)
 }
 
