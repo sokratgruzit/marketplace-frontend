@@ -1,4 +1,5 @@
-import { useShopDispatch } from "../../../app/store/hooks";
+import { useRemoveFromCart } from "@marketplace-frontend/api";
+import { useShopDispatch, useShopSelector } from "../../../app/store/hooks";
 import { removeItem } from "../../../app/store/cart.slice";
 
 interface RemoveFromCartButtonProps {
@@ -9,11 +10,21 @@ export const RemoveFromCartButton = ({
   productId,
 }: RemoveFromCartButtonProps) => {
   const dispatch = useShopDispatch();
+  const { mutate: syncRemoveFromCart } = useRemoveFromCart();
+
+  const authState = useShopSelector((state: any) => state.auth);
+  const isCustomer =
+    (authState?.status === "authenticated" || Boolean(authState?.token)) &&
+    (authState?.user?.role || authState?.role) === "customer";
 
   const handleRemove = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     dispatch(removeItem(productId));
+
+    if (isCustomer) {
+      syncRemoveFromCart(productId);
+    }
   };
 
   return (

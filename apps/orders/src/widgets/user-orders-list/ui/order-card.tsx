@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   useOrderDetails,
   useCancelOrder,
@@ -8,6 +9,8 @@ import {
 
 const CARD_DICTIONARY = {
   orderNumber: "Заказ №",
+  itemsSubtotal: "Товары",
+  deliveryAddress: "Адрес доставки:",
   total: "Итого к оплате:",
   shipping: "Доставка Почтой:",
   calculating: "Рассчитываем тариф Почты...",
@@ -16,6 +19,7 @@ const CARD_DICTIONARY = {
   cancelling: "Отменяется...",
   currency: "RUB",
   paying: "Оплачивается...",
+  pcs: "шт.",
   statuses: {
     pending: "Обработка заказа",
     payment_ready: "Ожидает оплаты",
@@ -46,6 +50,8 @@ export const OrderCard = ({ initialOrder }: OrderCardProps) => {
 
   // Берем свежие данные из пуллинга, если они есть, иначе используем первичные из списка
   const currentOrder = polledData?.success ? polledData.data : initialOrder;
+  const orderItems = currentOrder.items ?? initialOrder.items ?? [];
+  const totalUnits = orderItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const shippingCost = currentOrder.shippingCost ?? null;
   const invoiceId = currentOrder.invoiceId ?? null;
@@ -60,6 +66,23 @@ export const OrderCard = ({ initialOrder }: OrderCardProps) => {
       minimumFractionDigits: 0,
     }).format(amountInCents / 100);
   };
+
+  // Форматирование адреса доставки из JSON-объекта заказа
+  const formatAddress = (addr?: Record<string, any>) => {
+    if (!addr) return null;
+    if (typeof addr === "string") return addr;
+    const parts = [
+      addr.postalCode,
+      addr.city,
+      addr.street,
+      addr.house,
+      addr.apartment ? `кв. ${addr.apartment}` : null,
+      addr.fullAddress,
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(", ") : null;
+  };
+
+  const formattedShippingAddress = formatAddress(currentOrder.shippingAddress);
 
   // Обработчик ручной отмены заказа пользователем
   const handleCancelClick = async () => {
@@ -77,7 +100,6 @@ export const OrderCard = ({ initialOrder }: OrderCardProps) => {
       setIsLocalCancelling(false);
     }
   };
-
   // Определяем понятный текстовый статус и стили для отображения пользователю
   const getStatusMeta = () => {
     if (currentOrder.status === "cancelled") {
@@ -136,8 +158,75 @@ export const OrderCard = ({ initialOrder }: OrderCardProps) => {
         </span>
       </div>
 
+      {/* Состав заказа: Список товаров с фото, названием, количеством и ценой */}
+      {orderItems.length > 0 && (
+        <div className="flex flex-col gap-2.5">
+          {orderItems.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-stone-50/70 border border-stone-100"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Link
+                  to={`/products/${item.productId}`}
+                  className="w-12 h-12 rounded-lg bg-white border border-stone-200/80 overflow-hidden shrink-0 flex items-center justify-center"
+                >
+                  {item.productImage ? (
+                    <img
+                      src={item.productImage}
+                      alt={item.productTitle}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-[10px] font-bold text-stone-300">
+                      IMG
+                    </span>
+                  )}
+                </Link>
+                <div className="flex flex-col min-w-0">
+                  <Link
+                    to={`/products/${item.productId}`}
+                    className="text-xs md:text-sm font-bold text-stone-900 hover:text-brand-600 transition-colors truncate"
+                  >
+                    {item.productTitle}
+                  </Link>
+                  <span className="text-xs text-stone-500 font-medium">
+                    {formatMoney(item.price)} × {item.quantity}{" "}
+                    {CARD_DICTIONARY.pcs}
+                  </span>
+                </div>
+              </div>
+              <span className="text-xs md:text-sm font-extrabold text-stone-900 shrink-0">
+                {formatMoney(item.price * item.quantity)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Адрес доставки */}
+      {formattedShippingAddress && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-stone-500 px-1">
+          <span className="font-semibold text-stone-600">
+            {CARD_DICTIONARY.deliveryAddress}
+          </span>
+          <span className="text-stone-700 font-medium sm:text-right">
+            {formattedShippingAddress}
+          </span>
+        </div>
+      )}
+
       {/* Финансовый блок: Стоимость товаров, Логистика Почты РФ и Итоговая сумма */}
       <div className="flex flex-col gap-2 text-xs md:text-sm font-medium text-stone-500 bg-stone-50/50 rounded-xl p-3 border border-stone-100/60">
+        <div className="flex justify-between gap-4">
+          <span>
+            {CARD_DICTIONARY.itemsSubtotal}
+            {totalUnits > 0 ? ` (${totalUnits} ${CARD_DICTIONARY.pcs})` : ""}:
+          </span>
+          <span className="text-stone-900 font-semibold">
+            {formatMoney(currentOrder.totalPrice)}
+          </span>
+        </div>
         <div className="flex justify-between gap-4">
           <span>{CARD_DICTIONARY.shipping}</span>
           <span className="text-stone-900 font-semibold">

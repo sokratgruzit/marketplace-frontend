@@ -6,15 +6,27 @@ export interface AuthState {
   status: "idle" | "authenticated" | "unauthenticated";
 }
 
-const hasToken =
-  typeof window !== "undefined" ? !!localStorage.getItem("auth_token") : false;
+const extractRoleFromToken = (token: string | null): AuthState["role"] => {
+  if (!token) return null;
+  try {
+    const payloadBase64 = token.split(".")[1];
+    if (!payloadBase64) return null;
+    const normalized = payloadBase64.replace(/-/g, "+").replace(/_/g, "/");
+    const decoded = JSON.parse(atob(normalized));
+    return decoded?.role || null;
+  } catch {
+    return null;
+  }
+};
+
+const savedToken =
+  typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+const savedRole = extractRoleFromToken(savedToken);
 
 const initialState: AuthState = {
-  token:
-    typeof window !== "undefined" ? localStorage.getItem("auth_token") : null,
-  role: null,
-  // If no token exists on startup, instantly drop to unauthenticated to avoid splash hangs
-  status: hasToken ? "idle" : "unauthenticated",
+  token: savedToken,
+  role: savedRole,
+  status: savedToken ? "authenticated" : "unauthenticated",
 };
 
 /**

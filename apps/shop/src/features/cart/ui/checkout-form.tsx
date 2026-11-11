@@ -217,6 +217,8 @@ export const CheckoutForm = ({ subtotalPrice }: CheckoutFormProps) => {
         items: items.map((item) => ({
           productId: item.productId,
           vendorId: item.vendorId,
+          title: item.title,
+          mainImage: item.mainImage,
           price: item.price,
           quantity: item.quantity,
           weight: (item as any).weight || 500,

@@ -12,10 +12,12 @@ export interface CartItem {
 
 export interface CartState {
   items: CartItem[];
+  isHydrated: boolean;
 }
 
 const initialState: CartState = {
   items: [],
+  isHydrated: false,
 };
 
 /**
@@ -27,6 +29,12 @@ export const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
+    // Гидратация корзины из базы данных при загрузке приложения
+    setCartItems: (state, action: PayloadAction<CartItem[]>) => {
+      state.items = action.payload;
+      state.isHydrated = true;
+    },
+
     // Добавление товара или инкремент количества
     addItem: (state, action: PayloadAction<Omit<CartItem, "quantity">>) => {
       const existingItem = state.items.find(
@@ -67,13 +75,13 @@ export const cartSlice = createSlice({
       );
     },
 
-    // Полная очистка корзины (то, что мы правили на бэкенде)
+    // Полная очистка корзины
     clearCart: (state) => {
       state.items = [];
     },
   },
 });
 
-export const { addItem, updateQuantity, removeItem, clearCart } =
+export const { setCartItems, addItem, updateQuantity, removeItem, clearCart } =
   cartSlice.actions;
 export const cartReducer = cartSlice.reducer;

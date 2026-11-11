@@ -1,3 +1,4 @@
+import { useAddToCart } from "@marketplace-frontend/api";
 import { useShopDispatch, useShopSelector } from "../../../app/store/hooks";
 import {
   addItem,
@@ -25,9 +26,15 @@ interface AddToCartButtonProps {
 
 export const AddToCartButton = ({ product }: AddToCartButtonProps) => {
   const dispatch = useShopDispatch();
+  const { mutate: syncAddToCart } = useAddToCart();
+
+  const authState = useShopSelector((state: any) => state.auth);
+  const isCustomer =
+    (authState?.status === "authenticated" || Boolean(authState?.token)) &&
+    (authState?.user?.role || authState?.role) === "customer";
 
   const cartItem = useShopSelector((state) =>
-    state.cart.items.find((item) => item.productId === product.id),
+    state.cart?.items?.find((item) => item.productId === product.id),
   );
 
   const isAvailable = product.availableStock > 0;
@@ -47,6 +54,10 @@ export const AddToCartButton = ({ product }: AddToCartButtonProps) => {
         vendorId: product.vendorId,
       }),
     );
+
+    if (isCustomer) {
+      syncAddToCart({ productId: product.id, quantity: 1 });
+    }
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
@@ -61,6 +72,10 @@ export const AddToCartButton = ({ product }: AddToCartButtonProps) => {
           quantity: cartItem.quantity + 1,
         }),
       );
+
+      if (isCustomer) {
+        syncAddToCart({ productId: product.id, quantity: 1 });
+      }
     }
   };
 
@@ -78,6 +93,10 @@ export const AddToCartButton = ({ product }: AddToCartButtonProps) => {
       );
     } else {
       dispatch(removeItem(product.id));
+    }
+
+    if (isCustomer) {
+      syncAddToCart({ productId: product.id, quantity: -1 });
     }
   };
 
@@ -112,7 +131,7 @@ export const AddToCartButton = ({ product }: AddToCartButtonProps) => {
           disabled={cartItem.quantity >= product.availableStock}
           className="w-10 h-full flex items-center justify-center text-stone-600 hover:text-stone-900 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all text-xl font-bold cursor-pointer"
         >
-          &#43;
+          +
         </button>
       </div>
     );

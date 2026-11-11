@@ -176,5 +176,6 @@ export const useProduct = (id?: string): UseQueryResult<Product, Error> => {
     queryFn: () => fetchProductById(id!),
     enabled: !!id, // Safety gate: query will not fire if id is undefined or empty
     staleTime: 5 * 60 * 1000, // 5 minutes fresh data lock
+    refetchOnMount: "always",
   });
 };

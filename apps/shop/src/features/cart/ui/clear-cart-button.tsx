@@ -1,4 +1,5 @@
-import { useShopDispatch } from "../../../app/store/hooks";
+import { useClearCart } from "@marketplace-frontend/api";
+import { useShopDispatch, useShopSelector } from "../../../app/store/hooks";
 import { clearCart } from "../../../app/store/cart.slice";
 
 const DICTIONARY = {
@@ -7,11 +8,21 @@ const DICTIONARY = {
 
 export const ClearCartButton = () => {
   const dispatch = useShopDispatch();
+  const { mutate: syncClearCart } = useClearCart();
+
+  const authState = useShopSelector((state: any) => state.auth);
+  const isCustomer =
+    (authState?.status === "authenticated" || Boolean(authState?.token)) &&
+    (authState?.user?.role || authState?.role) === "customer";
 
   const handleClear = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     dispatch(clearCart());
+
+    if (isCustomer) {
+      syncClearCart();
+    }
   };
 
   return (

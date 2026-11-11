@@ -142,6 +142,18 @@ export interface CheckoutOrderPayload {
   pickupAddress: Record<string, any>;
 }
 
+export interface OrderItemResponse {
+  id: string;
+  orderId: string;
+  productId: string;
+  vendorId: string;
+  productTitle: string;
+  productImage?: string | null;
+  price: number;
+  quantity: number;
+  createdAt: string;
+}
+
 export interface OrderResponse {
   id: string;
   userId: string;
@@ -160,4 +172,5 @@ export interface OrderResponse {
   shippingCost?: number | null;
   finalAmount?: number | null;
   invoiceId?: string | null;
+  items?: OrderItemResponse[];
 }

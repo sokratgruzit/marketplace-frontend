@@ -5,9 +5,10 @@ import {
   Navigate,
 } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Provider, useStore } from "react-redux";
+import { Provider, useStore, useDispatch, useSelector } from "react-redux";
+import { useHydratedCart } from "@marketplace-frontend/api";
+import { cartReducer, setCartItems } from "../store/cart.slice";
 import { shopStore } from "../store";
-import { cartReducer } from "../store/cart.slice";
 
 import { CatalogPage } from "../../pages/catalog";
 import { ProductDetailPage } from "../../pages/product-detail";
@@ -57,6 +58,27 @@ const DICTIONARY = {
 // -------------------------------------------------------------------------------------------------
 // HIGH-PERFORMANCE DYNAMIC REDUCER INJECTOR CONTEXT BRIDGE FOR MODULE FEDERATION
 // -------------------------------------------------------------------------------------------------
+const CartHydrator = () => {
+  const dispatch = useDispatch();
+  const authState = useSelector((state: any) => state.auth);
+  const isHydrated = useSelector((state: any) => state.cart?.isHydrated);
+
+  const isAuthenticated =
+    authState?.status === "authenticated" || Boolean(authState?.token);
+  const userRole = authState?.user?.role || authState?.role;
+  const shouldFetchCart = isAuthenticated && userRole === "customer";
+
+  const { data: hydratedItems } = useHydratedCart(shouldFetchCart);
+
+  useEffect(() => {
+    if (hydratedItems && !isHydrated) {
+      dispatch(setCartItems(hydratedItems));
+    }
+  }, [hydratedItems, isHydrated, dispatch]);
+
+  return null;
+};
+
 const ShopStoreWrapper = ({ children }: { children: React.ReactNode }) => {
   const hostStore = useStore() as any;
   const [isInjected, setIsInjected] = useState(false);
@@ -80,10 +102,20 @@ const ShopStoreWrapper = ({ children }: { children: React.ReactNode }) => {
 
   // Если Хоста нет (автономный запуск в dev-режиме), оборачиваем в локальный shopStore
   if (!hostStore) {
-    return <Provider store={shopStore}>{children}</Provider>;
+    return (
+      <Provider store={shopStore}>
+        <CartHydrator />
+        {children}
+      </Provider>
+    );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <CartHydrator />
+      {children}
+    </>
+  );
 };
 
 // -------------------------------------------------------------------------------------------------

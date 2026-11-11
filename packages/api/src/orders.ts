@@ -61,6 +61,8 @@ export const useCreateOrder = () => {
     mutationFn: createOrder,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["catalog", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });
 };
@@ -137,6 +139,8 @@ export const useCancelOrder = () => {
     mutationFn: cancelOrder,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["catalog", "products"] });
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });
 };

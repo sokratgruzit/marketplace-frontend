@@ -22,7 +22,7 @@ const DICTIONARY = {
 };
 
 export const CartPage = () => {
-  const items = useShopSelector((state) => state.cart.items);
+  const items = useShopSelector((state) => state.cart?.items ?? []);
 
   if (items.length === 0) {
     return (
