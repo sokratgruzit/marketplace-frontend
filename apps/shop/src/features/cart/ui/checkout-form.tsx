@@ -10,6 +10,11 @@ import {
   useOrderDetails,
   usePayInvoice,
 } from "@marketplace-frontend/api";
+import {
+  dadataAddressSchema,
+  pickupAddressSchema,
+  checkoutSubmitSchema,
+} from "../model/checkout.validator";
 import "react-dadata/dist/react-dadata.css";
 
 const DICTIONARY = {
@@ -163,13 +168,17 @@ export const CheckoutForm = ({ subtotalPrice }: CheckoutFormProps) => {
     e.preventDefault();
     setLocalAddressError(null);
 
-    if (!dadataValue || !dadataValue.data) {
-      setLocalAddressError(DICTIONARY.errors.selectDeliveryFromList);
+    const validation = dadataAddressSchema.safeParse(dadataValue);
+    if (!validation.success) {
+      setLocalAddressError(
+        validation.error.issues[0]?.message ||
+          DICTIONARY.errors.selectDeliveryFromList,
+      );
       return;
     }
 
-    const structured = parseDadataObject(dadataValue);
-    if (!structured || !structured.postalCode) {
+    const structured = parseDadataObject(validation.data);
+    if (!structured) {
       setLocalAddressError(DICTIONARY.errors.deliveryMissingPostalCode);
       return;
     }
@@ -197,23 +206,35 @@ export const CheckoutForm = ({ subtotalPrice }: CheckoutFormProps) => {
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isCreatingOrder || isAddingNew || createdOrderId) return;
+    setLocalAddressError(null);
 
     const activeAddress = savedAddresses.find(
       (a) => a.id === selectedAddressId,
     );
-
-    if (!activeAddress) return;
-
     const structuredPickup = parseDadataObject(pickupDadataValue);
 
-    if (!activeAddress.postalCode || !structuredPickup?.postalCode) {
-      setLocalAddressError(DICTIONARY.errors.bothAddressesNeedPostalCode);
+    const validation = checkoutSubmitSchema.safeParse({
+      selectedAddressId,
+      deliveryPostalCode: activeAddress?.postalCode,
+      pickupPostalCode: structuredPickup?.postalCode,
+      items: items.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+      })),
+    });
+
+    if (!validation.success) {
+      setLocalAddressError(
+        validation.error.issues[0]?.message ||
+          DICTIONARY.errors.bothAddressesNeedPostalCode,
+      );
       return;
     }
 
+    if (!activeAddress) return;
+
     try {
       const orderPayload = {
-        // Пробрасываем габариты, которые требует OrdersService бэка для Саги Почты России
         items: items.map((item) => ({
           productId: item.productId,
           vendorId: item.vendorId,
@@ -235,8 +256,8 @@ export const CheckoutForm = ({ subtotalPrice }: CheckoutFormProps) => {
       const response = await createOrderInDb(orderPayload as any);
 
       if (response.success && response.data?.id) {
-        dispatch(clearCart()); // Стираем корзину сразу, защищая от закрытия вкладки
-        setCreatedOrderId(response.data.id); // Записываем ID, что запускаетuseOrderDetails пуллинг
+        dispatch(clearCart());
+        setCreatedOrderId(response.data.id);
       }
     } catch (err) {}
   };
@@ -245,24 +266,23 @@ export const CheckoutForm = ({ subtotalPrice }: CheckoutFormProps) => {
     e.preventDefault();
     setLocalAddressError(null);
 
-    if (!pickupDadataValue || !pickupDadataValue.data) {
-      setLocalAddressError(DICTIONARY.errors.selectPickupFromList);
+    const validation = pickupAddressSchema.safeParse(pickupDadataValue);
+    if (!validation.success) {
+      setLocalAddressError(
+        validation.error.issues[0]?.message ||
+          DICTIONARY.errors.selectPickupFromList,
+      );
       return;
     }
 
-    const structured = parseDadataObject(pickupDadataValue);
-    if (!structured || !structured.postalCode) {
-      setLocalAddressError(DICTIONARY.errors.pickupMissingPostalCode);
-      return;
-    }
+    const postalCode = validation.data.data.postal_code;
 
-    // Дописываем индекс в отображаемое значение и объект стейта БЕЗ сохранения в базу данных
     setPickupDadataValue({
       ...pickupDadataValue,
-      value: `[${DICTIONARY.checkoutForm.pickupIndexPrefix}: ${structured.postalCode}] ${pickupDadataValue.value}`,
+      value: `[${DICTIONARY.checkoutForm.pickupIndexPrefix}: ${postalCode}] ${pickupDadataValue.value}`,
       data: {
         ...pickupDadataValue.data,
-        postal_code: structured.postalCode,
+        postal_code: postalCode,
       },
     });
   };

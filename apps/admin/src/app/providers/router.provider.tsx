@@ -11,6 +11,7 @@ import { VendorOverviewPage } from "../../pages/vendor-overview/vendor-overview.
 import { VendorProductsPage } from "../../pages/vendor-products/vendor-products.page";
 import { VendorOrdersPage } from "../../pages/vendor-orders/vendor-orders.page";
 import { VendorBillingPage } from "../../pages/vendor-billing/vendor-billing.page";
+import { AdminCategoriesPage } from "../../pages/admin-categories/admin-categories.page";
 
 // Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
 const DICTIONARY = {
@@ -94,13 +95,6 @@ const AdminDisputesPage = () => (
   <PlaceholderCard
     title={DICTIONARY.admin.disputesTitle}
     desc={DICTIONARY.admin.disputesDesc}
-  />
-);
-
-const AdminCategoriesPage = () => (
-  <PlaceholderCard
-    title={DICTIONARY.admin.categoriesTitle}
-    desc={DICTIONARY.admin.categoriesDesc}
   />
 );
 

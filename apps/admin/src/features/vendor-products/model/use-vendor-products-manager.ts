@@ -11,6 +11,10 @@ import {
   useAdjustProductStock,
   useUploadFile,
 } from "@marketplace-frontend/api";
+import {
+  productFormSchema,
+  productImageFileSchema,
+} from "./product.validator";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -129,11 +133,26 @@ export const useVendorProductsManager = () => {
     setPage(nextPage);
   };
 
-  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setFormError(null);
+
+    const fileValidation = productImageFileSchema.safeParse({
+      type: file.type,
+      size: file.size,
+    });
+
+    if (!fileValidation.success) {
+      setFormError(
+        fileValidation.error.issues[0]?.message ||
+          "Некорректный файл изображения",
+      );
+      e.target.value = "";
+      return;
+    }
+
     try {
       const response = await uploadMutation.mutateAsync({
         file,
@@ -148,41 +167,46 @@ export const useVendorProductsManager = () => {
       e.target.value = "";
     }
   };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
-    const trimmedTitle = formState.title.trim();
-    if (!trimmedTitle) {
-      setFormError("Укажите название товара");
+    const validation = productFormSchema.safeParse({
+      title: formState.title,
+      categoryId: formState.categoryId || undefined,
+      priceRub: formState.priceRub.replace(",", "."),
+      stock: formState.stock.trim() === "" ? 0 : formState.stock,
+      description: formState.description || undefined,
+      mainImage: formState.mainImage || undefined,
+      weight: formState.weight.trim() === "" ? 0 : formState.weight,
+      length: formState.length.trim() === "" ? 0 : formState.length,
+      width: formState.width.trim() === "" ? 0 : formState.width,
+      height: formState.height.trim() === "" ? 0 : formState.height,
+    });
+
+    if (!validation.success) {
+      setFormError(
+        validation.error.issues[0]?.message ||
+          "Проверьте правильность заполнения полей товара",
+      );
       return;
     }
 
-    const parsedPriceRub = Number(formState.priceRub.replace(",", "."));
-    if (!Number.isFinite(parsedPriceRub) || parsedPriceRub <= 0) {
-      setFormError("Укажите корректную цену в рублях");
-      return;
-    }
-
-    const parsedStock =
-      formState.stock.trim() === "" ? 0 : Math.floor(Number(formState.stock));
-    if (!Number.isFinite(parsedStock) || parsedStock < 0) {
-      setFormError("Укажите корректное количество в наличии (0 или больше)");
-      return;
-    }
-
-    const priceInCents = Math.round(parsedPriceRub * 100);
+    const valid = validation.data;
+    const priceInCents = Math.round(valid.priceRub * 100);
+    const parsedStock = valid.stock;
 
     const payload = {
-      title: trimmedTitle,
+      title: valid.title,
       price: priceInCents,
-      categoryId: formState.categoryId || null,
-      description: formState.description.trim() || null,
-      mainImage: formState.mainImage.trim() || null,
-      weight: formState.weight ? Number(formState.weight) : 0,
-      length: formState.length ? Number(formState.length) : 0,
-      width: formState.width ? Number(formState.width) : 0,
-      height: formState.height ? Number(formState.height) : 0,
+      categoryId: valid.categoryId || null,
+      description: valid.description || null,
+      mainImage: valid.mainImage || null,
+      weight: valid.weight,
+      length: valid.length,
+      width: valid.width,
+      height: valid.height,
     };
 
     try {
