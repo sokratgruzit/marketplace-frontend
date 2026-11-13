@@ -199,3 +199,84 @@ export interface VendorPayoutResult {
   remainingBalance: number;
   heldBalance: number;
 }
+
+export interface AdminMonitoringOverview {
+  timestamp: string;
+  infrastructure: {
+    status: string;
+    uptimeSeconds: number;
+    nodeVersion: string;
+    environment: string;
+    database: {
+      status: string;
+      latencyMs: number;
+    };
+    memory: {
+      rssMb: number;
+      heapUsedMb: number;
+      heapTotalMb: number;
+    };
+  };
+  users: {
+    total: number;
+    customers: number;
+    vendors: number;
+    admins: number;
+  };
+  catalog: {
+    totalProducts: number;
+    outOfStockProducts: number;
+    totalCategories: number;
+    totalPhysicalStock: number;
+    totalReservedStock: number;
+  };
+  orders: {
+    total: number;
+    byStatus: Record<string, number>;
+    paidGmvCents: number;
+    recent: Array<{
+      id: string;
+      userId: string;
+      status: string;
+      totalPrice: number;
+      shippingCost: number | null;
+      finalAmount: number | null;
+      trackingNumber: string | null;
+      createdAt: string;
+    }>;
+  };
+  finance: {
+    platformCommissionCents: number;
+    platformShippingCents: number;
+    vendorsAvailableCents: number;
+    vendorsHeldCents: number;
+    transactionsByStatus: Record<string, number>;
+  };
+  operations: {
+    openDisputesCount: number;
+    disputesByStatus: Record<string, number>;
+    notificationsByStatus: Record<string, number>;
+    alerts: {
+      stuckPendingOrders: Array<{
+        id: string;
+        status: string;
+        totalPrice: number;
+        createdAt: string;
+      }>;
+      overdueShipmentOrders: Array<{
+        id: string;
+        status: string;
+        totalPrice: number;
+        updatedAt: string;
+      }>;
+      recentFailedNotifications: Array<{
+        id: string;
+        channel: string;
+        recipient: string;
+        title: string;
+        errorMessage: string | null;
+        createdAt: string;
+      }>;
+    };
+  };
+}

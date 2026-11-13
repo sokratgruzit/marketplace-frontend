@@ -12,6 +12,7 @@ import { VendorProductsPage } from "../../pages/vendor-products/vendor-products.
 import { VendorOrdersPage } from "../../pages/vendor-orders/vendor-orders.page";
 import { VendorBillingPage } from "../../pages/vendor-billing/vendor-billing.page";
 import { AdminCategoriesPage } from "../../pages/admin-categories/admin-categories.page";
+import { AdminOverviewPage } from "../../pages/admin-overview/admin-overview.page";
 
 // Clean Text Layer Dictionary Pattern - Russian layout with clear English technical keys
 const DICTIONARY = {
@@ -82,13 +83,6 @@ const PlaceholderCard = ({ title, desc }: { title: string; desc: string }) => (
       <p className="text-sm text-stone-500">{desc}</p>
     </div>
   </div>
-);
-
-const AdminOverviewPage = () => (
-  <PlaceholderCard
-    title={DICTIONARY.admin.overviewTitle}
-    desc={DICTIONARY.admin.overviewDesc}
-  />
 );
 
 const AdminDisputesPage = () => (

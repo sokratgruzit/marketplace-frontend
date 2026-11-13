@@ -25,6 +25,9 @@ const DICTIONARY = {
     vendorProducts: "Управление товарами",
     vendorOrders: "Заказы и отгрузка",
     vendorBilling: "Финансовый кабинет",
+    adminOverview: "Мониторинг платформы",
+    adminCategories: "Управление категориями",
+    adminDisputes: "Арбитраж и споры",
   },
 };
 
@@ -134,6 +137,29 @@ export const UserMenu = () => {
             className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
           >
             {DICTIONARY.links.vendorBilling}
+          </Link>
+        </div>
+      )}
+
+      {role === "admin" && (
+        <div className="border-t border-stone-100 py-1 bg-stone-50/50">
+          <Link
+            to="/admin"
+            className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
+          >
+            {DICTIONARY.links.adminOverview}
+          </Link>
+          <Link
+            to="/admin/categories"
+            className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
+          >
+            {DICTIONARY.links.adminCategories}
+          </Link>
+          <Link
+            to="/admin/disputes"
+            className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
+          >
+            {DICTIONARY.links.adminDisputes}
           </Link>
         </div>
       )}
