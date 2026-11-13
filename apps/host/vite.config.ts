@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => {
           orders:
             env.VITE_ORDERS_REMOTE_URL ||
             "http://localhost:5002/assets/remoteEntry.js",
+          admin:
+            env.VITE_ADMIN_REMOTE_URL ||
+            "http://localhost:5003/assets/remoteEntry.js",
         },
         shared: [
           "react",

@@ -9,3 +9,8 @@ declare module "orders/ordersRouter" {
   import { RouteObject } from "react-router-dom";
   export const ordersRoutes: RouteObject[];
 }
+
+declare module "admin/adminRouter" {
+  import { RouteObject } from "react-router-dom";
+  export const adminRoutes: RouteObject[];
+}

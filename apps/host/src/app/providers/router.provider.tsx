@@ -34,29 +34,54 @@ export const AppRouterProvider = () => {
   // Reads our high-performance session state machine variables directly from the core store
   const { status } = useSelector((state: { auth: AuthState }) => state.auth);
 
-  // Локальные состояния для хранения динамически импортируемых роутов из обоих микрофронтендов
-  const [shopFederatedRoutes, setShopFederatedRoutes] = useState<RouteObject[]>([]);
-  const [ordersFederatedRoutes, setOrdersFederatedRoutes] = useState<RouteObject[]>([]);
+  // Локальные состояния для хранения динамически импортируемых роутов из микрофронтендов
+  const [shopFederatedRoutes, setShopFederatedRoutes] = useState<RouteObject[]>(
+    [],
+  );
+  const [ordersFederatedRoutes, setOrdersFederatedRoutes] = useState<
+    RouteObject[]
+  >([]);
+  const [adminFederatedRoutes, setAdminFederatedRoutes] = useState<
+    RouteObject[]
+  >([]);
   const [isRoutesLoading, setIsRoutesLoading] = useState(true);
 
   useEffect(() => {
     const loadAllRemoteRoutes = async () => {
       try {
         setIsRoutesLoading(true);
-        
-        // Параллельно и асинхронно загружаем ассеты Module Federation из обоих портов
-        const [shopModule, ordersModule] = await Promise.all([
-          import("shop/shopRouter"),
-          import("orders/ordersRouter"),
-        ]);
 
-        setShopFederatedRoutes(shopModule.shopRoutes);
-        setOrdersFederatedRoutes(ordersModule.ordersRoutes);
-      } catch (error) {
-        console.error(
-          "Failed to fetch remote micro-frontends routes ledger:",
-          error,
-        );
+        // Изолированная загрузка ассетов Module Federation из всех трёх портов
+        const [shopResult, ordersResult, adminResult] =
+          await Promise.allSettled([
+            import("shop/shopRouter"),
+            import("orders/ordersRouter"),
+            import("admin/adminRouter"),
+          ]);
+
+        if (shopResult.status === "fulfilled") {
+          setShopFederatedRoutes(shopResult.value.shopRoutes);
+        } else {
+          console.error(
+            "Failed to fetch shop remote routes:",
+            shopResult.reason,
+          );
+        }
+
+        if (ordersResult.status === "fulfilled") {
+          setOrdersFederatedRoutes(ordersResult.value.ordersRoutes);
+        } else {
+          console.error(
+            "Failed to fetch orders remote routes:",
+            ordersResult.reason,
+          );
+        }
+
+        if (adminResult.status === "fulfilled") {
+          setAdminFederatedRoutes(adminResult.value.adminRoutes);
+        } else {
+          console.warn("Admin remote routes unavailable:", adminResult.reason);
+        }
       } finally {
         setIsRoutesLoading(false);
       }
@@ -88,14 +113,18 @@ export const AppRouterProvider = () => {
       }
     });
 
-    // Так как все роуты из модуля orders (заказы, споры, балансы вендора) приватные,
-    // мы их без дополнительных проверок складываем строго в защищенный периметр
+    // Приватные роуты заказов
     ordersFederatedRoutes.forEach((route) => {
       protectedRoutesList.push(route);
     });
 
+    // Приватные роуты кабинета мастера и админ-панели
+    adminFederatedRoutes.forEach((route) => {
+      protectedRoutesList.push(route);
+    });
+
     return { publicRoutesList, protectedRoutesList };
-  }, [shopFederatedRoutes, ordersFederatedRoutes]);
+  }, [shopFederatedRoutes, ordersFederatedRoutes, adminFederatedRoutes]);
 
   /**
    * Declarative production-grade routing schema architecture.
@@ -105,7 +134,6 @@ export const AppRouterProvider = () => {
     return createBrowserRouter([
       {
         path: "/",
-        // FIXED: The router no longer defines markup. It delegates rendering to the layout widget.
         element: <MainLayout />,
         children: [
           // 1. Core Public Space Layout Slots (Catalog, Details, Cart)

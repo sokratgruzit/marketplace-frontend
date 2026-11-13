@@ -21,7 +21,9 @@ const DICTIONARY = {
     orders: "История моих заказов",
     notifications: "Центр уведомлений",
     disputes: "Мои споры и арбитраж",
+    vendorOverview: "Кабинет мастера",
     vendorProducts: "Управление товарами",
+    vendorOrders: "Заказы и отгрузка",
     vendorBilling: "Финансовый кабинет",
   },
 };
@@ -110,13 +112,25 @@ export const UserMenu = () => {
       {role === "vendor" && (
         <div className="border-t border-stone-100 py-1 bg-stone-50/50">
           <Link
-            to="/dashboard/products"
+            to="/vendor"
+            className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
+          >
+            {DICTIONARY.links.vendorOverview}
+          </Link>
+          <Link
+            to="/vendor/products"
             className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
           >
             {DICTIONARY.links.vendorProducts}
           </Link>
           <Link
-            to="/dashboard/billing"
+            to="/vendor/orders"
+            className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
+          >
+            {DICTIONARY.links.vendorOrders}
+          </Link>
+          <Link
+            to="/vendor/billing"
             className="flex items-center px-4 py-2 text-sm hover:bg-amber-50/40 text-amber-900 font-semibold"
           >
             {DICTIONARY.links.vendorBilling}

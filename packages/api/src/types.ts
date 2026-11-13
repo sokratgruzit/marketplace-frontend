@@ -103,10 +103,16 @@ export interface CreateProductPayload {
 }
 
 /**
+ * Payload signature required to update an existing Product (Vendor / Admin boundary)
+ */
+export interface UpdateProductPayload extends Partial<CreateProductPayload> {}
+
+/**
  * Query filters signature structure enforced by the dynamic catalog controllers
  */
 export interface GetProductsFilters {
   categoryId?: string;
+  vendorId?: string;
   page?: number;
   limit?: number;
   onlyAvailable?: boolean | string;
@@ -159,12 +165,15 @@ export interface OrderResponse {
   userId: string;
   status:
     | "pending"
+    | "payment_pending"
     | "paid"
     | "confirmed"
     | "shipped"
     | "delivered"
     | "cancelled";
   totalPrice: number;
+  vendorTotal?: number;
+  trackingNumber?: string | null;
   shippingAddress: Record<string, any>;
   pickupAddress: Record<string, any>;
   createdAt: string;
@@ -173,4 +182,20 @@ export interface OrderResponse {
   finalAmount?: number | null;
   invoiceId?: string | null;
   items?: OrderItemResponse[];
+}
+
+export interface VendorBalance {
+  vendorId: string;
+  balance: number; // Доступно к выводу (в копейках)
+  heldBalance: number; // Заморожено в холде до доставки (в копейках)
+}
+
+export interface VendorPayoutPayload {
+  amount: number; // Сумма вывода в копейках
+}
+
+export interface VendorPayoutResult {
+  vendorId: string;
+  remainingBalance: number;
+  heldBalance: number;
 }
